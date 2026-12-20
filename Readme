@@ -1,0 +1,70 @@
+# Vigenère Cipher Lab
+
+An interactive **Information Security** project that explores the Vigenère cipher: encrypt, decrypt, follow every step, then break it with real cryptanalysis.
+
+**Live demo:** https://YOUR-USERNAME.github.io/Vigenere-Cipher/
+
+---
+
+## About
+
+The Vigenère cipher is a classical polyalphabetic substitution cipher. A keyword selects a different Caesar shift for every letter, so the same plaintext letter can become different ciphertext letters. It was considered unbreakable until Kasiski published an attack in 1863.
+
+This project studies the cipher in depth: how it works, its limitations, attacks, countermeasures and real-life applications.
+
+## Features
+
+| Section | What it does |
+|---|---|
+| **Home** | Project overview with a quick example |
+| **Cipher Studio** | Choose Encrypt or Decrypt, pick a method, get the result, a step-by-step table and a history of operations |
+| **Tableau** | Interactive 26×26 Vigenère square |
+| **Attack Lab** | Live attacks: Kasiski + Index of Coincidence + frequency analysis, known-plaintext, brute force |
+| **Security Dossier** | 14 sections covering theory, attacks, vulnerabilities, countermeasures, applications and comparison with AES-GCM |
+
+## Supported methods
+
+| Method | Encryption | Notes |
+|---|---|---|
+| Classic Vigenère | `C = (P + K) mod 26` | Repeating key |
+| Autokey | `C = (P + K) mod 26` | Key followed by the plaintext, so no repeat |
+| Beaufort | `C = (K − P) mod 26` | Same operation encrypts and decrypts |
+
+## Attacks demonstrated
+
+1. **Ciphertext-only:** Kasiski examination finds the key length, the Index of Coincidence confirms it, and chi-squared frequency analysis recovers each key letter.
+2. **Known-plaintext:** `K = (C − P) mod 26` reveals the key directly.
+3. **Brute force:** tries all `26^n` keys of a chosen length and ranks results by how English-like they are.
+
+## Countermeasures
+
+- Use long, random keys (ideally as long as the message) and never reuse them.
+- Use the Autokey variant to remove the repeating period.
+- Avoid dictionary words, names and dates as keys.
+- For real data, use modern authenticated encryption such as AES-GCM.
+
+## Project structure
+
+```
+Vigenere-Cipher/
+├── index.html   # page structure and content
+├── style.css    # dark theme and layout
+├── script.js    # cipher logic, attacks and interface
+└── README.md
+```
+
+## Run locally
+
+No installation needed. Download the files and open `index.html` in any modern browser.
+
+## Tech stack
+
+HTML5, CSS3 and vanilla JavaScript. No frameworks or external libraries (only Google Fonts).
+
+## Disclaimer
+
+This project is for **educational purposes only**. The Vigenère cipher is not secure and must not be used to protect real confidential information.
+
+---
+
+Information Security Project · 2026
