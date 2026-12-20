@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vigenère Lab | Information Security Project</title>
+    <meta
+      name="description"
+      content="Vigenère cipher lab: encrypt, decrypt, step-by-step solutions, attacks, countermeasures and security analysis."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">VIGENÈRE<span>LAB</span></div>
+    </header>
+    <nav role="tablist" id="tabs">
+      <button role="tab" aria-selected="true" data-t="home">Home</button>
+      <button role="tab" aria-selected="false" data-t="studio">
+        Cipher Studio
+      </button>
+      <button role="tab" aria-selected="false" data-t="tableau">Tableau</button>
+      <button role="tab" aria-selected="false" data-t="attack">
+        Attack Lab
+      </button>
+      <button role="tab" aria-selected="false" data-t="dossier">
+        Security Dossier
+      </button>
+    </nav>
+    <main>
+      <section id="home" class="on">
+        <div class="eyebrow">INFORMATION SECURITY PROJECT</div>
+        <h1>Vigenère Cipher</h1>
+        <p class="lead">
+          The polyalphabetic cipher once called “le chiffre indéchiffrable”.
+          Encrypt, decrypt, follow every step, then break it with real
+          cryptanalysis.
+        </p>
+        <div class="row" style="max-width: 460px">
+          <button class="btn" data-go="studio">Start Encrypting →</button>
+          <button class="btn alt" data-go="dossier">
+            Open Security Dossier
+          </button>
+        </div>
+        <div class="term">
+          <div class="l">PLAINTEXT</div>
+          <div class="v">HELLO</div>
+          <div class="l">KEY</div>
+          <div class="v">KEY</div>
+          <div class="l">ENCRYPTED OUTPUT</div>
+          <div class="v o">RIJVS</div>
+        </div>
+        <div class="feat">
+          <div>
+            <b>01</b>
+            <h3>Cipher Studio</h3>
+            Choose encrypt or decrypt, pick a method, see every step and your
+            history.
+          </div>
+          <div>
+            <b>02</b>
+            <h3>Attack Lab</h3>
+            Kasiski, Index of Coincidence, frequency analysis, known-plaintext
+            and brute force.
+          </div>
+          <div>
+            <b>03</b>
+            <h3>Security Dossier</h3>
+            Algorithm, limitations, attacks, vulnerabilities, countermeasures
+            and applications.
+          </div>
+        </div>
+      </section>
+
+      <section id="studio">
+        <h2>Cipher Studio</h2>
+        <div class="step">
+          <h3><b>1</b> What do you want to do?</h3>
+          <div class="cards">
+            <button class="choice" data-mode="enc">
+              <b>Encrypt</b><span>Turn a readable message into ciphertext</span>
+            </button>
+            <button class="choice" data-mode="dec">
+              <b>Decrypt</b
+              ><span>Recover the original message using the key</span>
+            </button>
+          </div>
+        </div>
+        <div class="step hide" id="s2">
+          <h3><b>2</b> Choose a method</h3>
+          <div class="cards">
+            <button class="choice" data-method="classic">
+              <b>Classic Vigenère</b
+              ><span>Repeating key. C = (P + K) mod 26</span>
+            </button>
+            <button class="choice" data-method="auto">
+              <b>Autokey</b
+              ><span>Key followed by the message itself, so no repeat</span>
+            </button>
+            <button class="choice" data-method="beaufort">
+              <b>Beaufort</b
+              ><span>C = (K − P) mod 26. Same formula decrypts</span>
+            </button>
+          </div>
+        </div>
+        <div class="step hide" id="s3">
+          <h3><b>3</b> <span id="s3t"></span></h3>
+          <label for="txt" id="txtL">Message</label>
+          <textarea
+            id="txt"
+            spellcheck="false"
+            placeholder="Type your message here..."
+          ></textarea>
+          <label for="key">Key (letters only)</label>
+          <input
+            type="text"
+            id="key"
+            autocomplete="off"
+            placeholder="e.g. LEMON"
+          />
+          <div class="row">
+            <button class="btn" id="go">Run</button>
+            <button class="btn alt" id="copy">Copy result</button>
+          </div>
+          <label>Result</label>
+          <div class="out" id="res" aria-live="polite"></div>
+          <h3>Step-by-step solution</h3>
+          <p class="note">
+            A = 0 … Z = 25. Non-letters stay unchanged. First 24 letters shown.
+          </p>
+          <div class="scroll"><table id="steps"></table></div>
+        </div>
+        <div class="row" style="align-items: center; margin-top: 24px">
+          <h3 style="margin: 0">History</h3>
+          <button class="btn alt" id="clr" style="flex: 0 0 auto">Clear</button>
+        </div>
+        <div id="hist"></div>
+      </section>
+
+      <section id="tableau">
+        <h2>Vigenère square (tabula recta)</h2>
+        <p class="note">
+          Pick a plaintext letter (column) and a key letter (row). Where they
+          meet is the ciphertext letter.
+        </p>
+        <div class="row">
+          <div>
+            <label for="tp">Plaintext letter</label
+            ><input type="text" id="tp" maxlength="1" value="A" />
+          </div>
+          <div>
+            <label for="tk">Key letter</label
+            ><input type="text" id="tk" maxlength="1" value="L" />
+          </div>
+        </div>
+        <p id="tres" class="good"></p>
+        <div class="scroll"><table class="tab" id="tab"></table></div>
+      </section>
+
+      <section id="attack">
+        <h2>Attack 1: Ciphertext-only (Kasiski + IC + frequency analysis)</h2>
+        <p class="note">
+          Kasiski finds the key length from repeated sequences, the Index of
+          Coincidence confirms it, then each column is solved as a Caesar
+          cipher. Works on Classic Vigenère, needs about 200+ letters.
+        </p>
+        <label for="ct">Ciphertext</label>
+        <textarea
+          id="ct"
+          spellcheck="false"
+          placeholder="Paste ciphertext, or load the sample."
+        ></textarea>
+        <div class="row">
+          <button class="btn" id="crack">Crack</button
+          ><button class="btn alt" id="sample">Load sample (key hidden)</button>
+        </div>
+        <div id="atk" class="hide">
+          <h3>Kasiski: likely key lengths</h3>
+          <div class="out" id="kas"></div>
+          <h3>Index of Coincidence by key length</h3>
+          <p class="note">
+            English ≈ 0.066, random ≈ 0.038. The first length at 0.058 or more
+            is chosen.
+          </p>
+          <div class="scroll"><table id="ict"></table></div>
+          <h3>Recovered key</h3>
+          <div class="out good" id="rkey"></div>
+          <h3>Recovered plaintext</h3>
+          <div class="out" id="rpt"></div>
+          <h3>Ciphertext letter frequency (flat means polyalphabetic)</h3>
+          <div class="bars" id="fc"></div>
+          <h3 style="margin-top: 28px">English reference</h3>
+          <div class="bars ref" id="fe"></div>
+          <br />
+        </div>
+
+        <h2 class="sep">Attack 2: Known-plaintext</h2>
+        <p class="note">
+          If some plaintext and its ciphertext are known, the key is K = (C − P)
+          mod 26.
+        </p>
+        <div class="row">
+          <div>
+            <label for="kpP">Known plaintext</label
+            ><textarea
+              id="kpP"
+              spellcheck="false"
+              placeholder="ATTACKATDAWN"
+            ></textarea>
+          </div>
+          <div>
+            <label for="kpC">Matching ciphertext</label
+            ><textarea
+              id="kpC"
+              spellcheck="false"
+              placeholder="LXFOPVEFRNHR"
+            ></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="kpGo">Recover key</button
+          ><button class="btn alt" id="kpEx">Load example</button>
+        </div>
+        <label>Key stream (C − P)</label>
+        <div class="out" id="kpS"></div>
+        <label>Recovered key</label>
+        <div class="out good" id="kpK"></div>
+
+        <h2 class="sep">Attack 3: Brute force</h2>
+        <p class="note">
+          Tries all 26<sup>n</sup> keys of a chosen length and ranks results by
+          how English-like they look. Long keys make this impossible.
+        </p>
+        <label for="bfC">Ciphertext</label>
+        <textarea
+          id="bfC"
+          spellcheck="false"
+          placeholder="At least 15 letters"
+        ></textarea>
+        <div class="row">
+          <div>
+            <label for="bfL">Key length</label>
+            <select id="bfL">
+              <option value="1">1 (26 keys)</option>
+              <option value="2">2 (676 keys)</option>
+              <option value="3" selected>3 (17,576 keys)</option>
+              <option value="4">4 (456,976 keys)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="bfGo">Run brute force</button
+          ><button class="btn alt" id="bfEx">Load example</button>
+        </div>
+        <label>Top 5 candidates</label>
+        <div class="out" id="bfO"></div>
+      </section>
+
+      <section id="dossier" class="doc">
+        <h2><em>01</em>Introduction</h2>
+        <p>
+          The Vigenère cipher is a classical polyalphabetic substitution cipher.
+          A keyword selects a different Caesar shift for every letter, so one
+          plaintext letter can become different ciphertext letters. Bellaso
+          described it in 1553, it was later credited to Blaise de Vigenère, and
+          it resisted attack until Kasiski’s method in 1863.
+        </p>
+        <h2><em>02</em>Working Principle</h2>
+        <ol>
+          <li>Choose a plaintext and a secret keyword.</li>
+          <li>Repeat the keyword over the message.</li>
+          <li>Convert letters to numbers (A = 0 … Z = 25).</li>
+          <li>Add each plaintext number to its key number, modulo 26.</li>
+          <li>Convert back to letters to get the ciphertext.</li>
+        </ol>
+
+        <h2><em>03</em>Encryption Process</h2>
+        <p>
+          All three methods add or subtract letter numbers (A = 0 … Z = 25)
+          modulo 26.
+        </p>
+        <div class="scroll">
+          <table class="cmp">
+            <tr>
+              <th>Method</th>
+              <th>Key used</th>
+              <th>Encryption formula</th>
+            </tr>
+            <tr>
+              <td>Classic Vigenère</td>
+              <td>Keyword repeated</td>
+              <td><code>C = (P + K) mod 26</code></td>
+            </tr>
+            <tr>
+              <td>Autokey</td>
+              <td>Keyword, then the plaintext itself</td>
+              <td><code>C = (P + K) mod 26</code></td>
+            </tr>
+            <tr>
+              <td>Beaufort</td>
+              <td>Keyword repeated</td>
+              <td><code>C = (K − P) mod 26</code></td>
+            </tr>
+          </table>
+        </div>
+        <p>
+          Example: plaintext <code>ATTACKATDAWN</code> with key
+          <code>LEMON</code> gives <code>LXFOPVEFRNHR</code> (Classic),
+          <code>LXFOPKTMDCGN</code> (Autokey) and
+          <code>LLTOLBETLNPR</code> (Beaufort). The same input gives different
+          outputs because the key stream or the formula differs.
+        </p>
+
+        <h2><em>04</em>Decryption Process</h2>
+        <div class="scroll">
+          <table class="cmp">
+            <tr>
+              <th>Method</th>
+              <th>Decryption formula</th>
+              <th>Note</th>
+            </tr>
+            <tr>
+              <td>Classic Vigenère</td>
+              <td><code>P = (C − K) mod 26</code></td>
+              <td>Repeat the same key over the ciphertext.</td>
+            </tr>
+            <tr>
+              <td>Autokey</td>
+              <td><code>P = (C − K) mod 26</code></td>
+              <td>
+                After the keyword is used up, each recovered plaintext letter
+                becomes the next key letter.
+              </td>
+            </tr>
+            <tr>
+              <td>Beaufort</td>
+              <td><code>P = (K − C) mod 26</code></td>
+              <td>Same operation as encryption, so it is reciprocal.</td>
+            </tr>
+          </table>
+        </div>
+        <p>
+          The same method and the same key used for encryption must be used for
+          decryption. On the Tableau, find the key row, locate the cipher letter
+          in it and read the column heading.
+        </p>
+        <h2><em>05</em>Key Principles and Variants</h2>
+        <div class="two">
+          <div>
+            <h3>Key principles</h3>
+            <ul>
+              <li>Longer keys are stronger.</li>
+              <li>Random keys beat dictionary words.</li>
+              <li>The key must stay secret (symmetric).</li>
+              <li>Never reuse a key.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Variants</h3>
+            <ul>
+              <li><b>Classic:</b> repeating key.</li>
+              <li><b>Autokey:</b> key then the plaintext.</li>
+              <li><b>Beaufort:</b> C = K − P.</li>
+              <li><b>Gronsfeld:</b> numeric key.</li>
+            </ul>
+          </div>
+        </div>
+        <h2><em>06</em>Advantages</h2>
+        <ul>
+          <li>Simple to understand and implement.</li>
+          <li>Hides letter frequencies far better than Caesar.</li>
+          <li>Needs only a keyword, no special tools.</li>
+          <li>
+            Excellent for learning keys, modular arithmetic and cryptanalysis.
+          </li>
+        </ul>
+        <h2><em>07</em>Limitations and Drawbacks</h2>
+        <ul>
+          <li>The key repeats, so the cipher has a fixed period.</li>
+          <li>Each key position is a Caesar cipher, so statistics leak.</li>
+          <li>Spaces, punctuation and message length stay visible.</li>
+          <li>No authentication or integrity check.</li>
+          <li>The key must be shared secretly beforehand.</li>
+        </ul>
+        <h2><em>08</em>Real-life and Educational Applications</h2>
+        <ul>
+          <li>
+            Diplomatic and military messages for centuries, including cipher
+            disks in the American Civil War.
+          </li>
+          <li>
+            Cryptography courses, to teach polyalphabetic ciphers and
+            cryptanalysis.
+          </li>
+          <li>CTF challenges and puzzle games.</li>
+          <li>
+            Its idea of a changing, key-driven substitution lives on in rotor
+            machines and stream ciphers.
+          </li>
+        </ul>
+        <h2><em>09</em>Security Analysis</h2>
+        <p>
+          Strength depends on key length and randomness. Short or dictionary
+          keys are weak. Even a long key is only unbreakable if it is truly
+          random, as long as the message and never reused, which is the one-time
+          pad. Otherwise the cipher is unsuitable for real confidential data.
+        </p>
+        <h2><em>10</em>Possible Cryptographic Attacks</h2>
+        <div class="two">
+          <div>
+            <h3>Brute force</h3>
+            <p>
+              Try all 26<sup>n</sup> keys. Works for short keys and dictionary
+              words.
+            </p>
+          </div>
+          <div>
+            <h3>Ciphertext-only (Kasiski)</h3>
+            <p>
+              Repeated letter groups are spaced by multiples of the key length.
+            </p>
+          </div>
+          <div>
+            <h3>Index of Coincidence</h3>
+            <p>Friedman’s test confirms the key length statistically.</p>
+          </div>
+          <div>
+            <h3>Frequency analysis</h3>
+            <p>
+              Each column is a Caesar cipher solved with letter frequencies.
+            </p>
+          </div>
+          <div>
+            <h3>Known-plaintext</h3>
+            <p>K = (C − P) mod 26 reveals the key directly.</p>
+          </div>
+          <div>
+            <h3>Chosen-plaintext</h3>
+            <p>Encrypting all A’s makes the ciphertext equal the key stream.</p>
+          </div>
+        </div>
+        <h2><em>11</em>Security Vulnerabilities</h2>
+        <ul>
+          <li><b>Repeating key:</b> creates patterns Kasiski can find.</li>
+          <li><b>Weak keys:</b> guessable words fall to dictionary attacks.</li>
+          <li>
+            <b>Preserved statistics:</b> each column keeps English frequencies.
+          </li>
+          <li>
+            <b>Key reuse:</b> two messages with one key can be combined to
+            cancel the key.
+          </li>
+          <li>
+            <b>No integrity or authentication:</b> tampering goes unnoticed.
+          </li>
+        </ul>
+        <h2><em>12</em>Security Countermeasures</h2>
+        <ul>
+          <li>
+            Use a long random key, ideally as long as the message, and never
+            reuse it.
+          </li>
+          <li>Use Autokey to remove the repeating period.</li>
+          <li>Avoid dictionary words, names and dates as keys.</li>
+          <li>Remove spaces and punctuation before encrypting.</li>
+          <li>Share keys only through secure channels.</li>
+          <li>For real data use authenticated encryption such as AES-GCM.</li>
+        </ul>
+        <h2><em>13</em>Comparison with Modern Cryptography</h2>
+        <div class="scroll">
+          <table class="cmp">
+            <tr>
+              <th>Feature</th>
+              <th>Vigenère</th>
+              <th>AES-GCM</th>
+            </tr>
+            <tr>
+              <td>Type</td>
+              <td>Classical substitution</td>
+              <td>Modern block cipher, authenticated mode</td>
+            </tr>
+            <tr>
+              <td>Key size</td>
+              <td>Any, usually short</td>
+              <td>128, 192 or 256 bits</td>
+            </tr>
+            <tr>
+              <td>Hides letter statistics</td>
+              <td>Partly</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Integrity check</td>
+              <td>No</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Broken by a small program</td>
+              <td>Yes</td>
+              <td>No practical attack known</td>
+            </tr>
+            <tr>
+              <td>Used today for</td>
+              <td>Education, puzzles</td>
+              <td>Real secure communication</td>
+            </tr>
+          </table>
+        </div>
+        <h2><em>14</em>About This Project</h2>
+        <p>
+          Vigenère Lab is an educational Information Security project with
+          encryption and decryption (Classic, Autokey, Beaufort), step-by-step
+          solutions, history, an interactive tableau and an Attack Lab. It is
+          for learning only and must not protect real confidential information.
+        </p>
+      </section>
+    </main>
+    <footer>Vigenère Lab · Information Security Project · 2026</footer>
+    <script src="script.js"></script>
+  </body>
+</html>
